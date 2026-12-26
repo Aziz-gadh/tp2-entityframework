@@ -1,0 +1,23 @@
+@model IEnumerable<TP2.Models.Movie>
+
+@{
+    var nextSort = (string)ViewData["NameSortParam"]!;
+}
+
+<th>
+    <a asp-action="Index" asp-route-sorOrder="@nextSort"></a>
+</th>
+
+<div>
+    Page @ViewBag.Page / @ViewBag.TotalPages
+    <a asp-action="Index" asp-route-sortOrder="@ViewBag.CurrentSort"
+    asp-route-page="@(ViewBag.Page-1)"
+    asp-route-pageSize="@ViewBag.PageSize"
+    class="@(ViewBag.Page <= 1 ? "disabled" : "")"
+    >Précédant</a>
+    <a asp-action="Index" asp-route-sortOrder="@ViewBag.CurrentSort"
+    asp-route-page="@(ViewBag.Page+1)"
+    asp-route-pageSize="@ViewBag.PageSize"
+    class="@(ViewBag.Page >= ViewBag.TotalPages ? "disabled" : "")"
+    >Suivant</a>
+</div>

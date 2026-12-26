@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -11,12 +10,26 @@ public class MovieController : Controller
 
     public MovieController(ApplicationDbContext db) => _db = db;
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string sortOrder, int page = 1, int pageSize = 5)
     {
-        var movies = await _db.Movies.AsNoTracking()
-        .Include(m => m.Genre)
-        .OrderBy(m => m.Name)
-        .ToListAsync();
+        ViewData["NameSortParam"] = string.IsNullOrEmpty(sortOrder) ? "name-desc" : "";
+        ViewData["CurrentSort"] = sortOrder;
+
+        IQueryable<Movie> movies = _db.Movies.AsNoTracking().Include(m => m.Genre);
+        
+        movies = sortOrder == "name_desc"
+        ? movies.OrderByDescending(m => m.Name)
+        : movies.OrderBy(m => m.Name);
+
+        int total = await movies.CountAsync();
+        int totalPages = (int)Math.Ceiling(total / (double)pageSize);
+
+        var items = await movies.Skip((page-1) * pageSize)
+        .Take(pageSize).ToListAsync();
+
+        ViewBag.page = page;
+        ViewBag.TotalPages = totalPages;
+        ViewBag.pageSize = pageSize;
         return View(movies);
     }
 
