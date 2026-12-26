@@ -12,6 +12,7 @@ builder.Services.AddDbContext<ApplicationDbContext> (options =>
 builder.Services.AddDbContext<RentalDbContext> (options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection2"))
 );
+builder.Services.AddSingleton<MongoContext>();
 
 var app = builder.Build();
 
